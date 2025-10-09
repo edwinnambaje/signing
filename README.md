@@ -1,233 +1,188 @@
-# Java Digital Signature
+# Digital Signature Service (NestJS)
 
 ![License](https://img.shields.io/badge/license-Proprietary-red)
-![Java](https://img.shields.io/badge/Java-11%2B-blue)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.5%2B-brightgreen)
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)
+![NestJS](https://img.shields.io/badge/NestJS-10-brightred)
 
-A robust Java-based digital signature system for securely signing PDF documents with certificate validation, visual signatures, and timestamp authority integration.
+A robust NestJS-based digital signature system for securely signing PDF documents with certificate validation, visual signatures, and timestamp authority integration.
 
 ## ✨ Features
 
-- 📝 **PDF Document Signing** - Digitally sign PDF documents with X.509 certificates
-- 🔒 **Certificate Validation** - Validate certificates against CRLs and certificate chains
-- ⏱️ **Timestamp Authority** - Add legally-binding timestamps to signatures
-- 🎯 **Flexible Positioning** - Keyword-based, coordinate-based, or field-based positioning
-- 👁️ **Visual Signatures** - Custom signature images with signer details
-- 🔑 **Password Protection** - Secure certificate access validation
+- 📝 **PDF Document Signing** – Digitally sign PDF documents using PKCS#12 certificates (PFX)
+- 🔒 **Certificate Validation** – Validate certificates against certificate chains and CRLs
+- ⏱️ **Timestamp Authority** – Optional TSA integration with digest forwarding
+- 🎯 **Flexible Positioning** – Keyword-based or coordinate-based signature placement
+- 👁️ **Visual Signatures** – Overlay signature images and signer metadata
+- 🔑 **Password Protection** – Verifies certificate ownership via PKCS#12 passphrase
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Java 11 or higher
-- Maven 3.6+
+- Node.js 18+
+- npm 9+
 - Access to Certificate Authority (CA) certificates
 - Certificate Revocation Lists (CRLs)
-- Timestamp Authority (TSA) service
+- Timestamp Authority (TSA) endpoint (optional)
 
 ### Installation
 
-1. Clone this repository:
+1. Install dependencies:
+
    ```bash
-   git clone https://github.com/edwinnambaje/signingbackend.git
-   cd signingbackend
+   npm install
    ```
 
-2. Configure your environment (see Configuration section)
+2. Build the project:
 
-3. Build the project:
    ```bash
-   mvn clean install
+   npm run build
    ```
 
-4. Run the application:
+3. Run the application:
+
    ```bash
-   java -jar target/digital-signature-1.0.0.jar
+   npm start
    ```
+
+   The service starts on port `3000` by default. Configure the `PORT` environment variable to override it.
+
+### Development Mode
+
+Run the server with automatic restarts:
+
+```bash
+npm run start:dev
+```
 
 ## ⚙️ Configuration
 
-Create a `application.properties` file in the `src/main/resources` directory:
+Environment variables can be defined in a `.env` file or injected via your deployment platform.
 
-```properties
-# Certificate paths
-certificate.root-ca-path=/path/to/rootca/ROOTCA.der
-certificate.ca-path=/path/to/ca/CA_Certificate.der
-certificate.crls-path=/path/to/crls
-
-# Timestamp authority
-tsa.url=http://197.243.3.35:5299
-tsa.username=your_username
-tsa.password=your_password
-
-# Signature appearance
-signature.default-image-path=/path/to/default/signature.jpg
-signature.keyword=Signature
-```
+| Variable | Description |
+| --- | --- |
+| `PORT` | HTTP port (default: `3000`) |
+| `TSA_URL` | Timestamp authority endpoint |
+| `TSA_USERNAME` | TSA HTTP basic auth username |
+| `TSA_PASSWORD` | TSA HTTP basic auth password |
+| `SIGNATURE_DEFAULT_IMAGE_PATH` | Optional default signature image path |
+| `SIGNATURE_KEYWORD` | Default keyword used for placement |
 
 ## 💻 API Usage
 
-### REST API
+### REST Endpoint
 
-```bash
+```http
 POST /sign
+Content-Type: application/json
 ```
 
 Request body:
+
 ```json
 {
   "pfxPath": "/path/to/certificate.pfx",
   "rootCaCertPath": "/path/to/rootca.der",
-  "CaCertPath": "/path/to/ca.der",
-  "CRLsRepoPath": "/path/to/crls",
-  "docID": "document-123",
-  "SignerID": "user-456",
+  "caCertPath": "/path/to/ca.der",
+  "crlsRepoPath": "/path/to/crls",
+  "docId": "document-123",
+  "signerId": "user-456",
   "docPath": "/path/to/document.pdf",
-  "imgPath": "/path/to/signature.jpg",
-  "pwd": "certificate-password",
-  "keyword": "Signature",
-  "isSigner_Text_Shown": true
+  "outputPath": "/path/to/document-signed.pdf",
+  "imgPath": "/path/to/signature.png",
+  "password": "certificate-password",
+  "position": {
+    "keyword": "Signature",
+    "page": 1,
+    "offsetX": 420,
+    "offsetY": 80,
+    "width": 160,
+    "height": 80
+  },
+  "appearance": {
+    "showSignerText": true,
+    "reason": "Approved",
+    "location": "Kigali"
+  }
 }
 ```
 
 Response:
+
 ```json
 {
-  "result": "Signed"
+  "result": "Signed",
+  "signedDocumentPath": "/path/to/document-signed.pdf",
+  "timestampTokenPath": "/tmp/document-123-1700000000000.tsr"
 }
 ```
 
-## 📄 Core Components
+When signing fails the API responds with:
+
+```json
+{
+  "result": "Rejected",
+  "reason": "Certificate chain validation failed."
+}
+```
+
+## 📄 Core Architecture
 
 ```
 src/
-├── main/
-│   ├── java/
-│   │   └── rw/
-│   │       └── dsDemo/
-│   │           ├── controller/
-│   │           │   └── documentSigningController.java
-│   │           ├── service/
-│   │           │   └── documentSigningService.java
-│   │           ├── Authentication/
-│   │           │   └── passwordCheck/
-│   │           │       └── CertificateOwnershipVerifier.java
-│   │           ├── CrlCertValidation/
-│   │           │   └── CRLAndCertificateValidator.java
-│   │           ├── dto/
-│   │           │   ├── signatureInfo.java
-│   │           │   ├── signingData.java
-│   │           │   └── signingResult.java
-│   │           └── util/
-│   │               ├── TSAUtil.java
-│   │               └── positionMakerUtil.java
-│   └── resources/
-│       └── application.properties
-```
-
-## 🛠️ Signature Positioning Methods
-
-### 1. Keyword-Based
-The system finds a keyword in the document (e.g., "Signature") and positions the signature nearby:
-
-```java
-List<positionMakerUtil> subWords = findSubWords(pdDocument, page, "Signature");
-if (subWords.size() > 0) {
-    positionMakerUtil sequence = subWords.get(subWords.size() - 1);
-    signingData.setWidth(110);
-    signingData.setHeight(100);
-    signingData.setOffsetX((int) sequence.getX());
-    signingData.setOffsetY((int) sequence.getY() - 70);
-    signingData.setPage(page);
-}
-```
-
-### 2. Coordinate-Based
-Manually specify coordinates for signature placement:
-
-```java
-signingData.setWidth(159);
-signingData.setHeight(100);
-signingData.setOffsetX(419);
-signingData.setOffsetY(22);
-signingData.setPage(page);
+├── app.module.ts
+├── main.ts
+├── config/
+│   └── signing.config.ts
+└── signing/
+    ├── dto/
+    │   └── sign-request.dto.ts
+    ├── interfaces/
+    │   └── signing-result.interface.ts
+    ├── services/
+    │   ├── certificate.service.ts
+    │   ├── crl-validator.service.ts
+    │   ├── pdf-signing.service.ts
+    │   ├── positioning.service.ts
+    │   └── timestamp.service.ts
+    ├── utils/
+    │   └── pdf-keyword-search.ts
+    ├── signing.controller.ts
+    ├── signing.module.ts
+    └── signing.service.ts
 ```
 
 ## 🔍 Certificate Validation
 
-The system performs comprehensive certificate validation:
+- **Ownership Verification** – Ensures the provided password unlocks the PKCS#12 certificate.
+- **Chain Validation** – Validates the signer certificate against the CA and root certificates.
+- **CRL Checking** – Parses PEM or DER encoded CRL files and ensures the certificate is not revoked.
 
-```java
-// Password verification
-if (CertificateOwnershipVerifier.verifyCertificateOwnership(pfxPath, password)) {
-    System.out.println("Certificate ownership verified.");
-} else {
-    throw new RuntimeException("Wrong password!");
-}
+## 🎨 Signature Appearance & Positioning
 
-// CRL validation
-boolean isValid = CRLAndCertificateValidator.validateCertificate(
-    pfxPath, password, crlsPath, rootCAPath
-);
-```
+- **Keyword-based placement** – Uses PDF text extraction to locate keywords and position the signature nearby.
+- **Coordinate overrides** – Provide explicit coordinates and dimensions for full control.
+- **Visual customization** – Optional signature image and signer metadata overlay.
 
-## 🎨 Visual Signature Customization
+## ⏱️ Timestamp Authority Integration
 
-Signature appearance is customizable with text and images:
+If `TSA_URL` is provided the service forwards a SHA-256 digest of the signed PDF to the TSA endpoint and stores the binary response (`.tsr`) in the system temp directory.
 
-```java
-// Add signature image
-wid.addImage(img, iOffsetX, iOffsetY, iwRate, ihRate);
+## 🛠️ Troubleshooting
 
-// Add text elements
-TElPDFSignatureWidgetTextList customText = wid.getCustomText();
-customText.add("Digitally Signed by", x, y + 21, fontSize);
-customText.add(signerName, x, y + 14, fontSize);
-customText.add(signDate, x, y + 7, fontSize);
-customText.add(signTime, x, y, fontSize);
-```
-
-## 📋 Logging
-
-The system provides comprehensive logging for troubleshooting:
-
-```java
-System.out.println("Starting Certificate Ownership Verification...");
-// ...
-System.out.println("Starting CRL and Certificate Validation...");
-// ...
-System.out.println("Certificate is valid.");
-```
-
-## 🔧 Troubleshooting
-
-### Common Issues
-
-- **Certificate Loading Errors**
-  - Check certificate password
-  - Verify certificate path exists
-  - Ensure certificate format is PKCS#12/PFX
-
-- **CRL Validation Failures**
-  - Update CRLs
-  - Check network connectivity to CA servers
-  - Verify CRL paths are correct
-
-- **Signature Positioning Issues**
-  - Ensure the keyword exists in the document
-  - Check page number validity
-  - Validate coordinate calculations
+- **Invalid password** – Ensure the PFX password is correct.
+- **Certificate chain failure** – Verify CA and Root certificates match the signer certificate chain.
+- **CRL lookup errors** – Confirm CRL directory contains valid `.crl` files in PEM or DER format.
+- **Keyword not found** – Provide fallback coordinates or confirm the keyword exists on the target page.
 
 ## 👥 Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m "feat: add amazing feature"`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
 ## 📝 License
 
-Copyright © 2023 by Nambaje Edwin. All rights reserved.
+Copyright © 2024 by Nambaje Edwin. All rights reserved.
