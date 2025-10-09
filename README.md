@@ -25,35 +25,61 @@ A robust NestJS-based digital signature system for securely signing PDF document
 - Certificate Revocation Lists (CRLs)
 - Timestamp Authority (TSA) endpoint (optional)
 
-### Installation
+### 1. Install dependencies
 
-1. Install dependencies:
+```bash
+npm install
+```
 
-   ```bash
-   npm install
-   ```
+### 2. Configure environment variables
 
-2. Build the project:
+Copy the example file and update the values with the locations and credentials that match your deployment:
 
-   ```bash
-   npm run build
-   ```
+```bash
+cp .env.example .env
+```
 
-3. Run the application:
+At a minimum you should point the service to your signer certificate, trust chain, CRL repository, and (optionally) TSA endpoint.
 
-   ```bash
-   npm start
-   ```
+### 3. Start the API
 
-   The service starts on port `3000` by default. Configure the `PORT` environment variable to override it.
+For a compiled production build:
 
-### Development Mode
+```bash
+npm run build
+npm start
+```
 
-Run the server with automatic restarts:
+For a hot-reloading developer experience run:
 
 ```bash
 npm run start:dev
 ```
+
+By default the HTTP server listens on port `3000`. Override the port with the `PORT` environment variable if required.
+
+### 4. Submit a signing request
+
+Once the server is running you can invoke the `/sign` endpoint with `curl` or your preferred REST client. The example below assumes the certificate assets and PDF document are available locally on the server:
+
+```bash
+curl -X POST http://localhost:3000/sign \
+  -H "Content-Type: application/json" \
+  -d '{
+        "pfxPath": "/opt/assets/certs/signer.pfx",
+        "rootCaCertPath": "/opt/assets/certs/rootca.der",
+        "caCertPath": "/opt/assets/certs/issuingca.der",
+        "crlsRepoPath": "/opt/assets/crls",
+        "docId": "document-123",
+        "signerId": "user-456",
+        "docPath": "/opt/assets/docs/document.pdf",
+        "outputPath": "/opt/assets/docs/document-signed.pdf",
+        "imgPath": "/opt/assets/images/signature.png",
+        "password": "cert-password"
+      }'
+```
+
+Successful responses return the signed PDF location and (when configured) the TSA token path. Failures include a `reason` message describing the problem so you can adjust the inputs or environment.
 
 ## ⚙️ Configuration
 
