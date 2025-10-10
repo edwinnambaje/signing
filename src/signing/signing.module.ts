@@ -8,6 +8,7 @@ import { CrlValidatorService } from './services/crl-validator.service';
 import { PdfSigningService } from './services/pdf-signing.service';
 import { PositioningService } from './services/positioning.service';
 import { TimestampService } from './services/timestamp.service';
+import { OcspValidatorService } from './services/ocsp-validator.service';
 
 @Module({
   imports: [ConfigModule],
@@ -18,7 +19,8 @@ import { TimestampService } from './services/timestamp.service';
     CrlValidatorService,
     PdfSigningService,
     PositioningService,
-    TimestampService
+    TimestampService,
+    OcspValidatorService
   ]
 })
 export class SigningModule {}

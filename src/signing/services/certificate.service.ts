@@ -22,6 +22,7 @@ export class CertificateService {
       const p12 = forge.pkcs12.pkcs12FromAsn1(asn1, password);
       return { p12, buffer: pfxBuffer };
     } catch (error) {
+      console.log('Error parsing PFX file:', error);
       throw new Error('Invalid certificate password or corrupt PFX file.');
     }
   }
@@ -69,6 +70,7 @@ export class CertificateService {
   }
 
   private async readCertificate(path: string): Promise<forge.pki.Certificate> {
+    console.log(`Reading certificate from path: ${path}`);
     const buffer = await fs.readFile(path);
 
     try {

@@ -22,12 +22,13 @@ export class CrlValidatorService {
     for (const entry of entries) {
       const fullPath = join(directory, entry);
       const buffer = await fs.readFile(fullPath);
-      let crl: forge.pki.CertificateRevocationList | undefined;
+      let crl: any; // Use 'any' since TypeScript definitions are incomplete
 
       try {
         const pem = buffer.toString('utf8');
         if (pem.includes('BEGIN X509 CRL')) {
-          crl = forge.pki.certificateRevocationListFromPem(pem);
+          // Type assertion for missing function
+          crl = (forge.pki as any).certificateRevocationListFromPem(pem);
         }
       } catch (error) {
         // fall back to DER parsing
@@ -36,7 +37,8 @@ export class CrlValidatorService {
       if (!crl) {
         try {
           const asn1 = forge.asn1.fromDer(buffer.toString('binary'));
-          crl = forge.pki.certificateRevocationListFromAsn1(asn1);
+          // Type assertion for missing function
+          crl = (forge.pki as any).certificateRevocationListFromAsn1(asn1);
         } catch (error) {
           continue;
         }
