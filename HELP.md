@@ -3,15 +3,15 @@
 ### Reference Documentation
 For further reference, please consider the following sections:
 
-* [Official Apache Maven documentation](https://maven.apache.org/guides/index.html)
-* [Spring Boot Maven Plugin Reference Guide](https://docs.spring.io/spring-boot/docs/3.1.8/maven-plugin/reference/html/)
-* [Create an OCI image](https://docs.spring.io/spring-boot/docs/3.1.8/maven-plugin/reference/html/#build-image)
-* [Spring Web](https://docs.spring.io/spring-boot/docs/3.1.8/reference/htmlsingle/index.html#web)
+* [NestJS Documentation](https://docs.nestjs.com/)
+* [Class Validator](https://github.com/typestack/class-validator)
+* [node-forge](https://github.com/digitalbazaar/forge)
+* [node-signpdf](https://github.com/vbuch/node-signpdf)
+* [pdf-lib](https://github.com/Hopding/pdf-lib)
 
 ### Guides
 The following guides illustrate how to use some features concretely:
 
-* [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/)
-* [Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content/)
-* [Building REST services with Spring](https://spring.io/guides/tutorials/rest/)
-
+* [First steps with NestJS](https://docs.nestjs.com/first-steps)
+* [Validation in Nest](https://docs.nestjs.com/techniques/validation)
+* [File processing with Node.js](https://nodejs.org/api/fs.html)
