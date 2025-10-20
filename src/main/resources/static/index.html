@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKI Document Signing System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PKI Document Signing System</h1>
+            <p class="subtitle">Secure Digital Signature Platform</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('upload')">Certificate Upload</button>
+            <button class="tab-button" onclick="showTab('sign')">Sign Document</button>
+        </div>
+
+        <!-- Certificate Upload Section -->
+        <div id="upload-tab" class="tab-content active">
+            <div class="card">
+                <h2>Upload Certificate</h2>
+                <p class="info-text">Upload your PFX/P12 certificate file to register it in the system.</p>
+
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="certFile">Certificate File (.pfx/.p12)</label>
+                        <input type="file" id="certFile" name="file" accept=".pfx,.p12" required>
+                        <span class="file-name" id="certFileName">No file selected</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="certPassword">Certificate Password</label>
+                        <input type="password" id="certPassword" name="password" placeholder="Enter password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="userId">User ID or TIN</label>
+                        <input type="text" id="userId" name="UserId" placeholder="Enter User ID or TIN" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-text">Upload Certificate</span>
+                        <span class="spinner" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div id="uploadResult" class="result-box" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Document Signing Section -->
+        <div id="sign-tab" class="tab-content">
+            <div class="card">
+                <h2>Sign Document</h2>
+                <p class="info-text">Sign your PDF documents with your registered certificate.</p>
+
+                <form id="signForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pfxPath">PFX Certificate Path</label>
+                            <input type="text" id="pfxPath" name="pfxPath" placeholder="/path/to/certificate.pfx" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signPassword">Certificate Password</label>
+                            <input type="password" id="signPassword" name="pwd" placeholder="Enter password" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="docPath">Document Path</label>
+                            <input type="text" id="docPath" name="docPath" placeholder="/path/to/document.pdf" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imgPath">Signature Image Path</label>
+                            <input type="text" id="imgPath" name="imgPath" placeholder="/path/to/signature.png" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rootCaCertPath">Root CA Certificate Path</label>
+                            <input type="text" id="rootCaCertPath" name="rootCaCertPath" placeholder="/path/to/rootCA.der" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="CaCertPath">CA Certificate Path</label>
+                            <input type="text" id="CaCertPath" name="CaCertPath" placeholder="/path/to/CA.cer" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="CRLsRepoPath">CRL Repository Path</label>
+                            <input type="text" id="CRLsRepoPath" name="CRLsRepoPath" placeholder="/path/to/CRLs" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="keyword">Signature Position Keyword</label>
+                            <input type="text" id="keyword" name="keyword" placeholder="e.g., 'Signature:'" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="docID">Document ID</label>
+                            <input type="text" id="docID" name="docID" placeholder="Document identifier" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="SignerID">Signer ID</label>
+                            <input type="text" id="SignerID" name="SignerID" placeholder="Signer identifier" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="isSignerTextShown" name="isSigner_Text_Shown" checked>
+                            <span>Show Signer Text on Signature</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-text">Sign Document</span>
+                        <span class="spinner" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div id="signResult" class="result-box" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
